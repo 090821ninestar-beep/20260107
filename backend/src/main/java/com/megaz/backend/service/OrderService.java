@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.cache.annotation.CacheEvict;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +24,7 @@ public class OrderService {
     private final UserRepository userRepository;
     
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
     public void createOrder(String username, Long productId, int quantity) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -45,6 +47,7 @@ public class OrderService {
     }
     
     @Transactional
+    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
     public void cancelOrder(Long orderId, String username, boolean isAdmin) {
         Order order = orderRepository.findByIdWithLock(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
