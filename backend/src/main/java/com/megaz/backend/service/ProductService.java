@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import org.springframework.cache.annotation.Cacheable;
 
 @Service
 @RequiredArgsConstructor
@@ -14,7 +15,7 @@ public class ProductService {
     
     private final ProductRepository productRepository;
     
-import org.springframework.cache.annotation.Cacheable;
+
 
     @Transactional(readOnly = true)
     @Cacheable(value = "products")
