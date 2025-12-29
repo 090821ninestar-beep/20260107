@@ -19,16 +19,26 @@ public class JwtAuthenticationFilter extends GenericFilterBean {
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        String token = jwtTokenProvider.resolveToken((HttpServletRequest) request);
+        HttpServletRequest httpRequest = (HttpServletRequest) request;
+        String requestURI = httpRequest.getRequestURI();
+        String token = jwtTokenProvider.resolveToken(httpRequest);
+
+        System.out.println("DEBUG FILTER: Processing Request to " + requestURI);
+        if (token == null) {
+            String authHeader = httpRequest.getHeader("Authorization");
+            System.out.println("DEBUG FILTER: Token is NULL. Raw Auth Header: " + authHeader);
+        } else {
+            System.out.println("DEBUG FILTER: Token Found.");
+        }
 
         if (token != null && jwtTokenProvider.validateToken(token)) {
             Authentication auth = jwtTokenProvider.getAuthentication(token);
             SecurityContextHolder.getContext().setAuthentication(auth);
             
-            // DEBUG: Log the authenticated user and their authorities
-            System.out.println("DEBUG: Request URL: " + ((HttpServletRequest) request).getRequestURI());
-            System.out.println("DEBUG: Authenticated User: " + auth.getName());
-            System.out.println("DEBUG: Authorities: " + auth.getAuthorities());
+            System.out.println("DEBUG FILTER: Authenticated User: " + auth.getName());
+            System.out.println("DEBUG FILTER: Authorities: " + auth.getAuthorities());
+        } else if (token != null) {
+             System.out.println("DEBUG FILTER: Token Validation Failed!");
         }
         
         chain.doFilter(request, response);
