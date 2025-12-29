@@ -24,6 +24,11 @@ public class JwtAuthenticationFilter extends GenericFilterBean {
         if (token != null && jwtTokenProvider.validateToken(token)) {
             Authentication auth = jwtTokenProvider.getAuthentication(token);
             SecurityContextHolder.getContext().setAuthentication(auth);
+            
+            // DEBUG: Log the authenticated user and their authorities
+            System.out.println("DEBUG: Request URL: " + ((HttpServletRequest) request).getRequestURI());
+            System.out.println("DEBUG: Authenticated User: " + auth.getName());
+            System.out.println("DEBUG: Authorities: " + auth.getAuthorities());
         }
         
         chain.doFilter(request, response);
