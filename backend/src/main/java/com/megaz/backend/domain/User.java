@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import java.io.Serializable;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Getter
@@ -24,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @AllArgsConstructor
 @Builder
 @Table(name = "users")
-@JsonIgnoreProperties(ignoreUnknown = true)
+@Table(name = "users")
 public class User implements UserDetails, Serializable {
     
     @Id
@@ -44,6 +45,7 @@ public class User implements UserDetails, Serializable {
     private String region; // KR, GLOBAL (Stored for reference, though usually redundant if in sharded DB)
 
     @Override
+    @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return Collections.singletonList(new SimpleGrantedAuthority(role));
     }
