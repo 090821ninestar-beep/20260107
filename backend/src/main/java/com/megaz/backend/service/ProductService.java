@@ -14,7 +14,10 @@ public class ProductService {
     
     private final ProductRepository productRepository;
     
+import org.springframework.cache.annotation.Cacheable;
+
     @Transactional(readOnly = true)
+    @Cacheable(value = "products")
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
