@@ -24,7 +24,7 @@ public class OrderService {
     private final UserRepository userRepository;
     
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
     public void createOrder(String username, Long productId, int quantity) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -47,7 +47,7 @@ public class OrderService {
     }
     
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
     public void cancelOrder(Long orderId, String username, boolean isAdmin) {
         Order order = orderRepository.findByIdWithLock(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));

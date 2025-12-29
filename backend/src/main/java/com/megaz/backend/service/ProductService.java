@@ -19,25 +19,25 @@ public class ProductService {
 
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "products")
+    @Cacheable(value = "products", key = "'all_products'")
     public List<Product> getAllProducts() {
         return productRepository.findAll();
     }
 
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
     public Product createProduct(Product product) {
         return productRepository.save(product);
     }
 
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
     }
 
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", allEntries = true)
+    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
     public Product updateProduct(Long id, Product updatedDetails) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
