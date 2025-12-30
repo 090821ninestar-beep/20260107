@@ -11,7 +11,16 @@ import org.springframework.cache.annotation.EnableCaching;
 public class MegaZApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(MegaZApplication.class, args);
+        String secretName = System.getenv("AWS_SECRET_NAME");
+        String region = System.getenv().getOrDefault("AWS_REGION", "ap-northeast-2");
+
+        // Fetch secrets
+        java.util.Map<String, Object> secrets = com.megaz.backend.util.AwsSecretManager.getSecrets(secretName, region);
+
+        // Start Spring App with fetched secrets
+        new org.springframework.boot.builder.SpringApplicationBuilder(MegaZApplication.class)
+                .properties(secrets)
+                .run(args);
     }
 
 }
