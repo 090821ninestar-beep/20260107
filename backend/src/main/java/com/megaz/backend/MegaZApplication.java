@@ -18,6 +18,8 @@ public class MegaZApplication {
         java.util.Map<String, Object> secrets = com.megaz.backend.util.AwsSecretManager.getSecrets(secretName, region);
         
         // Map RDS secrets to Spring Boot properties
+        System.out.println("🔑 Fetched Secret Keys: " + secrets.keySet()); // DEBUG: Check keys
+        
         if (secrets.containsKey("username")) {
             secrets.put("spring.datasource.username", secrets.get("username"));
         }
