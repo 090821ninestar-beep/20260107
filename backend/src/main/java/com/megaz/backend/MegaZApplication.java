@@ -18,18 +18,15 @@ public class MegaZApplication {
         java.util.Map<String, Object> secrets = com.megaz.backend.util.AwsSecretManager.getSecrets(secretName, region);
         
         // Map RDS secrets to Spring Boot properties
-        System.out.println("🔑 Fetched Secret Keys: " + secrets.keySet()); // DEBUG: Check keys
-        
-        if (secrets.containsKey("username")) {
-            secrets.put("spring.datasource.username", secrets.get("username"));
+        // Case 2: Keys are environment variables (e.g. SPRING_DATASOURCE_PASSWORD)
+        if (secrets.containsKey("SPRING_DATASOURCE_PASSWORD")) {
+            secrets.put("spring.datasource.password", secrets.get("SPRING_DATASOURCE_PASSWORD"));
         }
-        if (secrets.containsKey("password")) {
-            secrets.put("spring.datasource.password", secrets.get("password"));
+        if (secrets.containsKey("SPRING_DATASOURCE_USERNAME")) {
+            secrets.put("spring.datasource.username", secrets.get("SPRING_DATASOURCE_USERNAME"));
         }
-        if (secrets.containsKey("host") && secrets.containsKey("port") && secrets.containsKey("dbname")) {
-            String url = String.format("jdbc:mysql://%s:%s/%s?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true",
-                    secrets.get("host"), secrets.get("port"), secrets.get("dbname"));
-            secrets.put("spring.datasource.url", url);
+        if (secrets.containsKey("SPRING_DATASOURCE_URL")) {
+            secrets.put("spring.datasource.url", secrets.get("SPRING_DATASOURCE_URL"));
         }
 
         // Start Spring App with fetched secrets
