@@ -1,6 +1,6 @@
 package com.megaz.backend.controller;
 
-import com.megaz.backend.config.JwtTokenProvider;
+
 import com.megaz.backend.domain.Order;
 import com.megaz.backend.service.OrderService;
 import lombok.Data;
@@ -22,11 +22,12 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<?> createOrder(@RequestBody OrderRequest request, Authentication authentication) {
         String username = authentication.getName();
-        orderService.createOrder(username, request.getProductId(), request.getQuantity());
+        // Assuming region is passed from frontend. 
+        // If not, we might default or infer, but for now enforcing it.
+        orderService.createOrder(username, request.getProductId(), request.getQuantity(), request.getRegion());
         return ResponseEntity.ok("Order created successfully");
     }
     
-    // Order cancellation
     // Order cancellation
     @PostMapping("/{orderId}/cancel")
     public ResponseEntity<?> cancelOrder(@PathVariable Long orderId, Authentication authentication) {
@@ -64,16 +65,14 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrdersByUsername(username));
     }
 
+    // 마이페이지 기능 삭제 요청으로 인한 비활성화
     // Customer: Get my orders
-    @GetMapping("/my")
-    public ResponseEntity<List<Order>> getMyOrders(Authentication authentication) {
-        String username = authentication.getName();
-        return ResponseEntity.ok(orderService.getOrdersByUsername(username));
-    }
+
 
     @Data
     public static class OrderRequest {
         private Long productId;
         private int quantity;
+        private String region; // Added region
     }
 }

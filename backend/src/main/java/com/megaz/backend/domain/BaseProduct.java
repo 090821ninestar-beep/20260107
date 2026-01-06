@@ -1,25 +1,25 @@
 package com.megaz.backend.domain;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 import java.io.Serializable;
 
-@Entity
+@MappedSuperclass
 @Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
-@Builder
-@Table(name = "products")
-public class Product implements Serializable {
+@SuperBuilder
+public abstract class BaseProduct implements Serializable {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    // "Seoul" or "Virginia"
     private String region;
     
     @Column(nullable = false)

@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
     region VARCHAR(255)
 );
 
-CREATE TABLE IF NOT EXISTS products (
+CREATE TABLE IF NOT EXISTS products_virginia (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE,
     price BIGINT NOT NULL,
@@ -33,7 +33,7 @@ VALUES (
     );
 
 INSERT IGNORE INTO
-    products (
+    products_virginia (
         name,
         price,
         stock,
