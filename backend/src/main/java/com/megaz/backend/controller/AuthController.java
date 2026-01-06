@@ -22,15 +22,18 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        String token = authService.login(request.getUsername(), request.getPassword(), request.getRegion());
-        return ResponseEntity.ok(new AuthResponse(token, request.getRegion()));
+    public ResponseEntity<?> login(@RequestBody LoginRequest request, jakarta.servlet.http.HttpSession session) {
+        authService.login(request.getUsername(), request.getPassword(), request.getRegion());
+        // Configure session in Redis
+        session.setAttribute("region", request.getRegion());
+        return ResponseEntity.ok(new AuthResponse(session.getId(), request.getRegion()));
     }
 
     @PostMapping("/admin/login")
-    public ResponseEntity<?> adminLogin(@RequestBody LoginRequest request) {
-        String token = authService.loginAdmin(request.getUsername(), request.getPassword(), request.getRegion());
-        return ResponseEntity.ok(new AuthResponse(token, request.getRegion()));
+    public ResponseEntity<?> adminLogin(@RequestBody LoginRequest request, jakarta.servlet.http.HttpSession session) {
+        authService.loginAdmin(request.getUsername(), request.getPassword(), request.getRegion());
+        session.setAttribute("region", request.getRegion());
+        return ResponseEntity.ok(new AuthResponse(session.getId(), request.getRegion()));
     }
 
     @Data
@@ -62,7 +65,7 @@ public class AuthController {
     @Data
     @AllArgsConstructor
     static class AuthResponse {
-        private String accessToken;
+        private String sessionId;
         private String region;
     }
 }

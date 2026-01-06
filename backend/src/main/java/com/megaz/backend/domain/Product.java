@@ -20,6 +20,8 @@ public class Product implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     
+    private String region;
+    
     @Column(nullable = false)
     private String name;
     
@@ -45,10 +47,11 @@ public class Product implements Serializable {
         this.stock += quantity;
     }
 
-    public void update(String name, Long price, Integer stock, String imageUrl) {
+    public void update(String name, Long price, Integer stock, String imageUrl, String region) {
         this.name = name;
         this.price = price;
         this.stock = stock;
         this.imageUrl = imageUrl;
+        this.region = region;
     }
 }

@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS products (
     price BIGINT NOT NULL,
     stock INT NOT NULL,
     image_url VARCHAR(255),
-    description VARCHAR(1000)
+    description VARCHAR(1000),
+    region VARCHAR(255)
 );
 
 -- Admin User (Password: Admin12#$)
@@ -37,75 +38,86 @@ INSERT IGNORE INTO
         price,
         stock,
         image_url,
-        description
+        description,
+        region
     )
 VALUES (
         'Classic White T-Shirt',
         29000,
         100,
         '/images/sample/tshirt.png',
-        'A comfortable and stylish classic white t-shirt made from 100% cotton.'
+        'A comfortable and stylish classic white t-shirt made from 100% cotton.',
+        'Seoul'
     ),
     (
         'Urban Graphic Tee',
         35000,
         50,
         '/images/sample/tshirt.png',
-        'Stand out with this urban style graphic tee. Perfect for casual wear.'
+        'Stand out with this urban style graphic tee. Perfect for casual wear.',
+        'Seoul'
     ),
     (
         'Sporty Running Shoes',
         89000,
         30,
         '/images/sample/shoes.png',
-        'High-performance running shoes designed for comfort and speed.'
+        'High-performance running shoes designed for comfort and speed.',
+        'Seoul'
     ),
     (
         'Casual Sneakers',
         59000,
         45,
         '/images/sample/shoes.png',
-        'Versatile casual sneakers that go well with any outfit.'
+        'Versatile casual sneakers that go well with any outfit.',
+        'Seoul'
     ),
     (
         'Vintage Denim Jacket',
         120000,
         20,
         '/images/sample/jacket.png',
-        'A timeless vintage denim jacket that adds character to your look.'
+        'A timeless vintage denim jacket that adds character to your look.',
+        'Seoul'
     ),
     (
         'Modern Denim Jacket',
         115000,
         25,
         '/images/sample/jacket.png',
-        'Sleek and modern denim jacket design for a contemporary style.'
+        'Sleek and modern denim jacket design for a contemporary style.',
+        'Seoul'
     ),
     (
         'Slim Fit Jeans',
         49000,
         80,
         '/images/sample/jeans.png',
-        'Perfectly tailored slim fit jeans for a sharp silhouette.'
+        'Perfectly tailored slim fit jeans for a sharp silhouette.',
+        'Seoul'
     ),
     (
         'Relaxed Fit Denim',
         49000,
         75,
         '/images/sample/jeans.png',
-        'Comfortable relaxed fit denim for everyday wear.'
+        'Comfortable relaxed fit denim for everyday wear.',
+        'Seoul'
     ),
     (
         'Canvas Street Shoes',
         45000,
         60,
         '/images/sample/shoes.png',
-        'Durable and trendy canvas shoes for the street fashion enthusiast.'
+        'Durable and trendy canvas shoes for the street fashion enthusiast.',
+        'Seoul'
     ),
     (
         'Essential Black T-Shirt',
         29000,
         90,
         '/images/sample/tshirt.png',
-        ' The must-have essential black t-shirt for your wardrobe.'
+        ' The must-have essential black t-shirt for your wardrobe.',
+        'Seoul'
     );

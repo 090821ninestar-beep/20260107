@@ -1,7 +1,7 @@
 package com.megaz.backend.service;
 
 
-import com.megaz.backend.config.JwtTokenProvider;
+
 import com.megaz.backend.domain.User;
 import com.megaz.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtTokenProvider jwtTokenProvider;
+
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
 
     @Transactional
@@ -38,17 +38,17 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public String login(String username, String password, String region) {
+    public void login(String username, String password, String region) {
         // Authenticate
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
         Authentication authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
-
-        // Generate Token
-        return jwtTokenProvider.createToken(authentication);
+        
+        // Set Authentication in SecurityContext
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
     @Transactional(readOnly = true)
-    public String loginAdmin(String username, String password, String region) {
+    public void loginAdmin(String username, String password, String region) {
         // Authenticate
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
         Authentication authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);
@@ -61,7 +61,7 @@ public class AuthService {
             throw new RuntimeException("Access Denied: User is not an admin");
         }
 
-        // Generate Token
-        return jwtTokenProvider.createToken(authentication);
+        // Set Authentication in SecurityContext
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

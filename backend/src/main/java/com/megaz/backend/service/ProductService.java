@@ -19,25 +19,33 @@ public class ProductService {
 
 
     @Transactional(readOnly = true)
-    @Cacheable(value = "products", key = "'all_products'")
-    public List<Product> getAllProducts() {
+    // Cache key needs to include region. Note: region can be null.
+    // Ideally we should have separate cache entries.
+    // Since region is optional, if null -> all products? Or check logic.
+    // User request: "어드민 페이지에서 상품 목록 관리 카테고리에서 서울 상품 목록과 버지니아 상품 목록을 도메인을 통해 조회할 수 있도록"
+    // So if region is provided, filter.
+    @Cacheable(value = "products", key = "#region != null ? #region : 'all'")
+    public List<Product> getAllProducts(String region) {
+        if (region != null && !region.isEmpty()) {
+            return productRepository.findAllByRegion(region);
+        }
         return productRepository.findAll();
     }
 
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
+    @CacheEvict(value = "products", allEntries = true)
     public Product createProduct(Product product) {
         return productRepository.save(product);
     }
 
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
+    @CacheEvict(value = "products", allEntries = true)
     public void deleteProduct(Long id) {
         productRepository.deleteById(id);
     }
 
     @Transactional
-    @org.springframework.cache.annotation.CacheEvict(value = "products", key = "'all_products'")
+    @CacheEvict(value = "products", allEntries = true)
     public Product updateProduct(Long id, Product updatedDetails) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -46,7 +54,8 @@ public class ProductService {
                 updatedDetails.getName(),
                 updatedDetails.getPrice(),
                 updatedDetails.getStock(),
-                updatedDetails.getImageUrl()
+                updatedDetails.getImageUrl(),
+                updatedDetails.getRegion()
         );
         
         return product;
