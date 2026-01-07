@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import client from '../api/client';
 
 const SignupPage = () => {
-    const [formData, setFormData] = useState({ username: '', password: '', region: 'KR' });
+    const [formData, setFormData] = useState({ username: '', password: '', region: 'KR', name: '' });
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
@@ -29,6 +29,16 @@ const SignupPage = () => {
                     <div className="space-y-4">
                         {/* Region selector removed for unified DB */}
 
+                        <div>
+                            <input
+                                type="text"
+                                required
+                                className="w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:border-black"
+                                placeholder="이름"
+                                value={formData.name}
+                                onChange={e => setFormData({ ...formData, name: e.target.value })}
+                            />
+                        </div>
                         <div>
                             <input
                                 type="text"

@@ -5,9 +5,11 @@ import { ShoppingBag, User, LogOut } from 'lucide-react';
 const Layout = ({ children }) => {
     const navigate = useNavigate();
     const token = localStorage.getItem('token');
+    const name = localStorage.getItem('name');
 
     const handleLogout = () => {
         localStorage.removeItem('token');
+        localStorage.removeItem('name');
         navigate('/login');
     };
 
@@ -26,7 +28,7 @@ const Layout = ({ children }) => {
                         <div className="flex items-center gap-4 ml-4 pl-4 border-l border-gray-200">
                             {token ? (
                                 <div className="flex items-center gap-4">
-                                    <Link to="/mypage" className="text-sm font-medium hover:text-gray-500 transition-colors">MY PAGE</Link>
+                                    <span className="text-sm font-medium text-gray-700">{name}님</span>
                                     <button onClick={handleLogout} className="text-gray-600 hover:text-black transition-colors">
                                         <LogOut size={20} />
                                     </button>

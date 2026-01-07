@@ -22,7 +22,7 @@ public class AuthService {
     private final AuthenticationManagerBuilder authenticationManagerBuilder;
 
     @Transactional
-    public void signup(String username, String password, String region) {
+    public void signup(String username, String password, String region, String name) {
         if (userRepository.findByUsername(username).isPresent()) {
             throw new RuntimeException("User already exists in " + region);
         }
@@ -32,6 +32,7 @@ public class AuthService {
                 .password(passwordEncoder.encode(password))
                 .role("ROLE_USER")
                 .region(region)
+                .name(name)
                 .build();
         
         userRepository.save(user);

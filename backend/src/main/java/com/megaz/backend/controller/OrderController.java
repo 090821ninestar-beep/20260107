@@ -22,10 +22,17 @@ public class OrderController {
     @PostMapping
     public ResponseEntity<?> createOrder(@RequestBody OrderRequest request, Authentication authentication) {
         String username = authentication.getName();
-        // Assuming region is passed from frontend. 
-        // If not, we might default or infer, but for now enforcing it.
-        orderService.createOrder(username, request.getProductId(), request.getQuantity(), request.getRegion());
-        return ResponseEntity.ok("Order created successfully");
+        System.out.println("Processing Order Creation: User=" + username + ", ProductId=" + request.getProductId() + ", Region=" + request.getRegion());
+        
+        try {
+            orderService.createOrder(username, request.getProductId(), request.getQuantity(), request.getRegion());
+            System.out.println("Order created successfully in Service.");
+            return ResponseEntity.ok("Order created successfully");
+        } catch (Exception e) {
+            System.err.println("Order creation failed: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
     }
     
     // Order cancellation

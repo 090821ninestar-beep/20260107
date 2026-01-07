@@ -10,9 +10,9 @@ const AdminLogin = () => {
         e.preventDefault();
         try {
             const response = await client.post('/auth/admin/login', formData);
-            localStorage.setItem('adminToken', response.data.accessToken);
-            // Store region to know which context we are in
+            localStorage.setItem('adminToken', response.data.sessionId);
             localStorage.setItem('adminRegion', formData.region);
+            localStorage.setItem('adminName', response.data.name);
             navigate('/dashboard');
         } catch (error) {
             alert('관리자 로그인 실패');

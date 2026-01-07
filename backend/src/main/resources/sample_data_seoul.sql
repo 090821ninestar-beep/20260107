@@ -17,6 +17,17 @@ CREATE TABLE IF NOT EXISTS products_seoul (
     region VARCHAR(255)
 );
 
+CREATE TABLE IF NOT EXISTS orders (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT,
+    product_id BIGINT NOT NULL,
+    product_region VARCHAR(255) NOT NULL,
+    quantity INT NOT NULL,
+    status VARCHAR(50),
+    order_date DATETIME(6),
+    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
 -- Admin User (Password: Admin12#$)
 INSERT IGNORE INTO
     users (

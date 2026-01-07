@@ -28,14 +28,24 @@ public class ProductService {
 
         if (region == null || region.equalsIgnoreCase("All")) {
             products.addAll(productSeoulRepository.findAll());
-            products.addAll(productVirginiaRepository.findAll());
+            products.addAll(getVirginiaProductsSafely());
         } else if (region.equalsIgnoreCase("Seoul")) {
             products.addAll(productSeoulRepository.findAll());
         } else if (region.equalsIgnoreCase("Virginia")) {
-            products.addAll(productVirginiaRepository.findAll());
+            products.addAll(getVirginiaProductsSafely());
         }
 
         return products;
+    }
+
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW, readOnly = true)
+    public List<BaseProduct> getVirginiaProductsSafely() {
+        try {
+            return new ArrayList<>(productVirginiaRepository.findAll());
+        } catch (Exception e) {
+            System.out.println("Virginia table access failed (likely missing): " + e.getMessage());
+            return new ArrayList<>();
+        }
     }
 
     @Transactional

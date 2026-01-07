@@ -16,6 +16,9 @@ const Dashboard = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(false);
 
+    // Region Filter State
+    const [filterRegion, setFilterRegion] = useState('Seoul');
+
     // Sync URL when tab changes
     const handleTabChange = (tab) => {
         navigate(`/dashboard?tab=${tab}`);
@@ -30,7 +33,7 @@ const Dashboard = () => {
         } else {
             fetchAllOrders();
         }
-    }, [location.search]); // Re-run when URL changes
+    }, [location.search, filterRegion]); // Re-run when URL or filterRegion changes
 
     const fetchAllOrders = async () => {
         setLoading(true);
@@ -52,7 +55,11 @@ const Dashboard = () => {
     const fetchProducts = async () => {
         setLoading(true);
         try {
-            const response = await client.get('/products');
+            let url = '/products';
+            if (filterRegion && filterRegion !== 'All') {
+                url += `?region=${filterRegion}`;
+            }
+            const response = await client.get(url);
             if (Array.isArray(response.data)) {
                 setProducts(response.data);
             } else {
@@ -93,6 +100,7 @@ const Dashboard = () => {
     const handleLogout = () => {
         localStorage.removeItem('adminToken');
         localStorage.removeItem('adminRegion');
+        localStorage.removeItem('adminName');
         navigate('/');
     };
 
@@ -113,10 +121,11 @@ const Dashboard = () => {
         }
     };
 
-    const handleDeleteProduct = async (productId) => {
+    const handleDeleteProduct = async (product) => {
         if (!window.confirm('상품을 정말 삭제하시겠습니까?')) return;
         try {
-            await client.delete(`/products/${productId}`);
+            // Pass region as query param
+            await client.delete(`/products/${product.id}?region=${product.region}`);
             alert('삭제되었습니다.');
             fetchProducts();
         } catch (error) {
@@ -130,7 +139,8 @@ const Dashboard = () => {
         name: '',
         price: '',
         stock: '',
-        imageUrl: '/images/top.png'
+        imageUrl: '/images/top.png',
+        region: 'Seoul'
     });
 
     const handleCreateProduct = async (e) => {
@@ -139,7 +149,7 @@ const Dashboard = () => {
             await client.post('/products', newProduct);
             alert('등록되었습니다.');
             setShowAddForm(false);
-            setNewProduct({ name: '', price: '', stock: '', imageUrl: '/images/top.png' });
+            setNewProduct({ name: '', price: '', stock: '', imageUrl: '/images/top.png', region: 'Seoul' });
             fetchProducts();
         } catch (error) {
             alert('등록 실패: ' + (error.response?.data || error.message));
@@ -177,9 +187,12 @@ const Dashboard = () => {
                         <h1 className="text-xl font-bold text-gray-900">MegaZ Admin</h1>
                         <span className="px-2 py-1 bg-gray-200 text-xs rounded-full font-mono">{region} Region</span>
                     </div>
-                    <button onClick={handleLogout} className="text-gray-500 hover:text-red-600 flex items-center gap-2 text-sm">
-                        <LogOut size={16} /> Logout
-                    </button>
+                    <div className="flex items-center gap-4">
+                        <span className="text-sm font-medium text-gray-700">{localStorage.getItem('adminName')}님</span>
+                        <button onClick={handleLogout} className="text-gray-500 hover:text-red-600 flex items-center gap-2 text-sm">
+                            <LogOut size={16} /> Logout
+                        </button>
+                    </div>
                 </div>
             </header>
 
@@ -315,12 +328,28 @@ const Dashboard = () => {
                         <div className="bg-white rounded-lg shadow overflow-hidden">
                             <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
                                 <h3 className="font-medium">Product List</h3>
-                                <button
-                                    onClick={() => setShowAddForm(!showAddForm)}
-                                    className="bg-black text-white px-4 py-2 rounded-md text-sm flex items-center gap-2 hover:bg-gray-800"
-                                >
-                                    <Plus size={16} /> Add Product
-                                </button>
+                                <div className="flex gap-2">
+                                    <div className="flex bg-gray-200 rounded-md p-1 gap-1">
+                                        <button
+                                            onClick={() => setFilterRegion('Seoul')}
+                                            className={`px-3 py-1 text-sm rounded-md font-medium transition-colors ${filterRegion === 'Seoul' ? 'bg-white text-black shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                        >
+                                            Seoul
+                                        </button>
+                                        <button
+                                            onClick={() => setFilterRegion('Virginia')}
+                                            className={`px-3 py-1 text-sm rounded-md font-medium transition-colors ${filterRegion === 'Virginia' ? 'bg-white text-black shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                                        >
+                                            Virginia
+                                        </button>
+                                    </div>
+                                    <button
+                                        onClick={() => setShowAddForm(!showAddForm)}
+                                        className="bg-black text-white px-4 py-2 rounded-md text-sm flex items-center gap-2 hover:bg-gray-800"
+                                    >
+                                        <Plus size={16} /> Add Product
+                                    </button>
+                                </div>
                             </div>
 
                             {showAddForm && (
@@ -357,6 +386,17 @@ const Dashboard = () => {
                                             <button type="submit" className="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
                                                 Save
                                             </button>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Region</label>
+                                            <select
+                                                className="w-full px-3 py-2 border border-gray-300 rounded-md"
+                                                value={newProduct.region}
+                                                onChange={e => setNewProduct({ ...newProduct, region: e.target.value })}
+                                            >
+                                                <option value="Seoul">Seoul</option>
+                                                <option value="Virginia">Virginia</option>
+                                            </select>
                                         </div>
                                         <div className="md:col-span-5">
                                             <label className="block text-sm font-medium text-gray-700 mb-1">Image</label>
@@ -466,7 +506,7 @@ const Dashboard = () => {
                                     </thead>
                                     <tbody className="bg-white divide-y divide-gray-200">
                                         {Array.isArray(products) && products.length > 0 ? products.map(product => (
-                                            <tr key={product.id}>
+                                            <tr key={`${product.region}-${product.id}`}>
                                                 <td className="px-6 py-4 whitespace-nowrap">
                                                     <img src={product.imageUrl || '/images/top.png'} alt={String(product.name || 'Product')} className="h-10 w-10 object-cover rounded" />
                                                 </td>
@@ -481,7 +521,7 @@ const Dashboard = () => {
                                                     <button onClick={() => handleEditProduct(product)} className="text-blue-600 hover:text-blue-900 mr-2 font-medium">
                                                         Edit
                                                     </button>
-                                                    <button onClick={() => handleDeleteProduct(product.id)} className="text-red-500 hover:text-red-700 p-1">
+                                                    <button onClick={() => handleDeleteProduct(product)} className="text-red-500 hover:text-red-700 p-1">
                                                         <Trash2 size={18} />
                                                     </button>
                                                 </td>
@@ -489,7 +529,7 @@ const Dashboard = () => {
                                         )) : (
                                             <tr>
                                                 <td colSpan="5" className="px-6 py-4 text-center text-gray-500">
-                                                    No products found.
+                                                    상품이 없습니다!
                                                 </td>
                                             </tr>
                                         )}

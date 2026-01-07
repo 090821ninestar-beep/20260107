@@ -36,21 +36,36 @@ const HomePage = () => {
         setSelectedProduct(null);
     };
 
-    const handleBuy = async (productId) => {
+    const handleBuy = async () => {
+        console.log("Handle Buy Clicked"); // Debug log 1
+        // Use selectedProduct instead of passing ID, to guarantee access to region
+        if (!selectedProduct) {
+            console.error("No selected product");
+            return;
+        }
+
         const token = localStorage.getItem('token');
+        console.log("Current Token:", token); // Debug log 2
+
         if (!token) {
             alert('로그인이 필요합니다.');
             return;
         }
 
+        console.log("Sending Order request for:", selectedProduct.id, selectedProduct.region); // Debug log 3
+
         try {
-            await client.post('/orders', {
-                productId,
-                quantity: 1
+            const response = await client.post('/orders', {
+                productId: selectedProduct.id,
+                quantity: 1,
+                region: selectedProduct.region
             });
+            console.log("Order Response:", response);
             alert('구매가 완료되었습니다!');
             fetchProducts(); // Refresh stock status
+            handleCloseModal();
         } catch (error) {
+            console.error("Order Failed:", error);
             alert('구매 실패: ' + (error.response?.data || error.message));
         }
     };
@@ -61,7 +76,7 @@ const HomePage = () => {
         <Layout>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12">
                 {products.map(product => (
-                    <ProductCard key={product.id} product={product} onClick={handleProductClick} />
+                    <ProductCard key={`${product.region}-${product.id}`} product={product} onClick={handleProductClick} />
                 ))}
             </div>
 

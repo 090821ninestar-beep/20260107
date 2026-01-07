@@ -44,6 +44,9 @@ public class User implements UserDetails, Serializable {
     @Column(nullable = false)
     private String region; // KR, GLOBAL (Stored for reference, though usually redundant if in sharded DB)
 
+    @Column(nullable = false)
+    private String name;
+
     @Override
     @JsonIgnore
     public Collection<? extends GrantedAuthority> getAuthorities() {

@@ -25,19 +25,26 @@ public class OrderService {
     @Transactional
     @CacheEvict(value = "products", allEntries = true)
     public void createOrder(String username, Long productId, int quantity, String region) {
+        System.out.println("OrderService.createOrder called for " + username);
+        
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
+        System.out.println("User found: " + user.getId());
         
         if (region == null) {
              throw new RuntimeException("Region is required for ordering");
         }
 
+        System.out.println("Looking up product " + productId + " in " + region);
         BaseProduct product = productService.findProductByIdAndRegionWithLock(productId, region);
         if (product == null) {
+            System.err.println("Product not found!");
             throw new RuntimeException("Product not found in region: " + region);
         }
+        System.out.println("Product found: " + product.getName() + ", Stock: " + product.getStock());
         
         product.decreaseStock(quantity);
+        System.out.println("Stock decreased.");
         
         Order order = Order.builder()
                 .user(user)
@@ -48,7 +55,9 @@ public class OrderService {
                 .orderDate(LocalDateTime.now())
                 .build();
         
+        System.out.println("Saving Order...");
         orderRepository.save(order);
+        System.out.println("Order saved to DB.");
     }
     
     @Transactional

@@ -14,7 +14,9 @@ const LoginPage = () => {
             // But multi-DB design description says: "Login: email/ID lookup ... or user selects region".
             // Let's assume user selects region for simplicity as per design doc.
             const response = await client.post('/auth/login', formData);
-            localStorage.setItem('token', response.data.accessToken);
+            // response.data matches AuthResponse (sessionId, region, name)
+            localStorage.setItem('token', response.data.sessionId);
+            localStorage.setItem('name', response.data.name);
             navigate('/');
         } catch (error) {
             alert('로그인 실패: 정보를 확인해주세요.');

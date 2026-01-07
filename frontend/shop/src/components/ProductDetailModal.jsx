@@ -79,7 +79,6 @@ const ProductDetailModal = ({ product, isOpen, onClose, onBuy }) => {
                                                 disabled={isSoldOut}
                                                 onClick={() => {
                                                     onBuy(product.id);
-                                                    onClose();
                                                 }}
                                                 className={`w-full inline-flex justify-center items-center px-4 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black
                                                     ${isSoldOut ? 'bg-gray-300 cursor-not-allowed' : 'bg-black hover:bg-gray-800'}`}
